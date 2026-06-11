@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuộc Đua Kiến Thức GSDP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons for Beautiful UI -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: radial-gradient(circle at top, #1e1b4b 0%, #0f172a 100%);
+        }
+        .text-glow {
+            text-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+        .btn-answer {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-answer:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        /* Custom animations for delivery race track */
+        @keyframes drive {
+            0% { transform: translateX(0); }
+            50% { transform: translateY(-2px); }
+            100% { transform: translateX(0); }
+        }
+        .car-anim {
+            animation: drive 1.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col justify-between overflow-x-hidden">
+
+    <!-- TOP HEADER BAR -->
+    <header class="border-b border-indigo-950/50 bg-slate-900/80 backdrop-blur-md px-6 py-4 flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <div class="bg-gradient-to-tr from-indigo-500 to-violet-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
+                <i class="fa-solid fa-truck-fast text-white text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-lg font-bold bg-gradient-to-r from-indigo-400 to-violet-400 bg-clip-text text-transparent">GSDP KNOWLEDGE RACE</h1>
+                <p class="text-xs text-indigo-300 font-medium tracking-wide">CUỘC ĐUA KIẾN THỨC GSDP</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+            <!-- Mode Switcher for Demo -->
+            <div class="bg-slate-800/80 border border-slate-700 p-1 rounded-lg flex gap-1 text-xs">
+                <button id="switch-player-btn" onclick="switchRole('player')" class="px-3 py-1.5 rounded font-semibold transition-all duration-200 bg-indigo-600 text-white">
+                    <i class="fa-solid fa-user mr-1.5"></i>Nhân viên
+                </button>
+                <button id="switch-host-btn" onclick="switchRole('host')" class="px-3 py-1.5 rounded font-semibold transition-all duration-200 text-slate-400 hover:text-white">
+                    <i class="fa-solid fa-user-tie mr-1.5"></i>Quản trị (Host)
+                </button>
+            </div>
+            <div class="bg-indigo-950/60 px-3 py-1.5 rounded-lg border border-indigo-500/20 text-xs flex items-center gap-2">
+                <span class="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse"></span>
+                <span id="player-count-indicator" class="font-medium">10 người tham gia</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- MAIN INTERFACE -->
+    <main class="flex-grow container mx-auto max-w-5xl px-4 py-8 flex flex-col justify-center">
+
+        <!-- ================= PLAYER VIEW ================= -->
+        <div id="player-view" class="space-y-6">
+            
+            <!-- STEP 1: LOBBY -->
+            <div id="p-step-lobby" class="max-w-md mx-auto bg-slate-900/90 border border-indigo-950/80 p-8 rounded-2xl shadow-2xl space-y-6">
+                <div class="text-center space-y-2">
+                    <span class="text-xs font-bold text-indigo-400 tracking-widest uppercase">Phòng Chờ Đua</span>
+                    <h2 class="text-2xl font-extrabold text-white">Đăng Ký Tham Gia</h2>
+                    <p class="text-slate-400 text-sm">Nhập thông tin của bạn để xuất phát chuẩn bị giao nhận kiến thức!</p>
+                </div>
+
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Họ và Tên Nhân Viên</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                                <i class="fa-solid fa-user-tag"></i>
+                            </span>
+                            <input type="text" id="p-name-input" placeholder="Ví dụ: Nguyễn Văn A" 
+                                   class="w-full bg-slate-950/80 border border-slate-800 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl py-3 pl-10 pr-4 text-white placeholder-slate-600 font-medium transition-all outline-none">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-400 mb-2 uppercase tracking-wider">Chọn Xe Đua của Bạn</label>
+                        <div class="grid grid-cols-4 gap-3" id="avatar-selector">
+                            <button onclick="selectAvatar('🚚')" class="avatar-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-3xl hover:border-indigo-500 transition-all focus:outline-none flex flex-col items-center gap-1">
+                                <span>🚚</span>
+                                <span class="text-[10px] text-slate-500 font-medium">Xe tải</span>
+                            </button>
+                            <button onclick="selectAvatar('📦')" class="avatar-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-3xl hover:border-indigo-500 transition-all focus:outline-none flex flex-col items-center gap-1">
+                                <span>📦</span>
+                                <span class="text-[10px] text-slate-500 font-medium">Thùng</span>
+                            </button>
+                            <button onclick="selectAvatar('🏍️')" class="avatar-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-3xl hover:border-indigo-500 transition-all focus:outline-none flex flex-col items-center gap-1">
+                                <span>🏍️</span>
+                                <span class="text-[10px] text-slate-500 font-medium">Xe máy</span>
+                            </button>
+                            <button onclick="selectAvatar('🧪')" class="avatar-btn p-4 rounded-xl bg-slate-950 border border-slate-800 text-3xl hover:border-indigo-500 transition-all focus:outline-none flex flex-col items-center gap-1">
+                                <span>🧪</span>
+                                <span class="text-[10px] text-slate-500 font-medium">Vắc-xin</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <button onclick="joinLobby()" class="w-full bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-bold py-4 rounded-xl shadow-lg shadow-indigo-500/20 transition-all flex justify-center items-center gap-2">
+                        <span>Vào Phòng Đợi Xuất Phát</span>
+                        <i class="fa-solid fa-circle-play"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 1.5: WAITING LOBBY IN-GAME -->
+            <div id="p-step-waiting" class="max-w-md mx-auto text-center space-y-6 hidden">
+                <div class="relative inline-block">
+                    <div class="text-7xl car-anim">🚚</div>
+                    <div class="absolute -bottom-1 -right-1 bg-indigo-500 text-white p-1.5 rounded-full text-xs">
+                        <i class="fa-solid fa-spinner animate-spin"></i>
+                    </div>
+                </div>
+                <div class="space-y-2">
+                    <h2 class="text-2xl font-bold text-white">Đã chuẩn bị lăn bánh!</h2>
+                    <p class="text-slate-400 text-sm">Chào <span id="p-display-name" class="text-indigo-400 font-bold"></span>, vui lòng đợi Host kích hoạt trận đua kiến thức...</p>
+                </div>
+                <div class="p-4 bg-slate-900/60 rounded-xl border border-indigo-950 text-xs text-slate-400 flex justify-center items-center gap-2">
+                    <i class="fa-solid fa-road text-yellow-500"></i>
+                    <span>Tỷ lệ hoàn thành mục tiêu hôm nay quyết định bằng tốc độ của bạn!</span>
+                </div>
+            </div>
+
+            <!-- STEP 2: ACTIVE QUESTION SCREEN -->
+            <div id="p-step-question" class="space-y-6 hidden">
+                <!-- Question Card -->
+                <div class="bg-slate-900/90 border border-indigo-950 p-6 rounded-2xl shadow-xl space-y-4">
+                    <div class="flex justify-between items-center">
+                        <span class="text-xs font-bold text-indigo-400 tracking-wider bg-indigo-950/50 px-3 py-1.5 rounded-full border border-indigo-500/10">
+                            CÂU HỎI <span id="p-question-num">1</span>/10
+                        </span>
+                        <div class="flex items-center gap-2 bg-rose-950/40 border border-rose-500/20 text-rose-400 px-3 py-1.5 rounded-full font-bold text-sm">
+                            <i class="fa-solid fa-stopwatch animate-pulse"></i>
+                            <span id="p-timer">10s</span>
+                        </div>
+                    </div>
+                    <h3 id="p-question-text" class="text-xl md:text-2xl font-bold text-white leading-relaxed">
+                        Nhiệt độ bảo quản chuẩn cho các sản phẩm hàng lạnh xuyên suốt quá trình vận chuyển là bao nhiêu?
+                    </h3>
+                    
+                    <!-- Progress Bar Timer -->
+                    <div class="w-full bg-slate-950 h-2.5 rounded-full overflow-hidden">
+                        <div id="p-timer-bar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-full w-full transition-all duration-100 ease-linear"></div>
+                    </div>
+                </div>
+
+                <!-- 4 Answers Grid -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <button onclick="submitAnswer('A')" id="btn-ans-A" class="btn-answer p-5 rounded-2xl bg-gradient-to-r from-red-950/40 to-red-900/10 border border-red-900/30 text-left hover:border-red-500 hover:from-red-900/20 hover:to-red-950/40 focus:outline-none flex gap-4 items-center">
+                        <span class="w-10 h-10 rounded-xl bg-red-600 text-white flex items-center justify-center font-extrabold shadow-md">A</span>
+                        <span id="text-ans-A" class="text-slate-200 font-medium text-base">0°C - 10°C</span>
+                    </button>
+                    <button onclick="submitAnswer('B')" id="btn-ans-B" class="btn-answer p-5 rounded-2xl bg-gradient-to-r from-blue-950/40 to-blue-900/10 border border-blue-900/30 text-left hover:border-blue-500 hover:from-blue-900/20 hover:to-blue-950/40 focus:outline-none flex gap-4 items-center">
+                        <span class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center font-extrabold shadow-md">B</span>
+                        <span id="text-ans-B" class="text-slate-200 font-medium text-base">2°C - 8°C</span>
+                    </button>
+                    <button onclick="submitAnswer('C')" id="btn-ans-C" class="btn-answer p-5 rounded-2xl bg-gradient-to-r from-amber-950/40 to-amber-900/10 border border-amber-900/30 text-left hover:border-amber-500 hover:from-amber-900/20 hover:to-amber-950/40 focus:outline-none flex gap-4 items-center">
+                        <span class="w-10 h-10 rounded-xl bg-amber-600 text-white flex items-center justify-center font-extrabold shadow-md">C</span>
+                        <span id="text-ans-C" class="text-slate-200 font-medium text-base">5°C - 15°C</span>
+                    </button>
+                    <button onclick="submitAnswer('D')" id="btn-ans-D" class="btn-answer p-5 rounded-2xl bg-gradient-to-r from-green-950/40 to-green-900/10 border border-green-900/30 text-left hover:border-green-500 hover:from-green-900/20 hover:to-green-950/40 focus:outline-none flex gap-4 items-center">
+                        <span class="w-10 h-10 rounded-xl bg-green-600 text-white flex items-center justify-center font-extrabold shadow-md">D</span>
+                        <span id="text-ans-D" class="text-slate-200 font-medium text-base">&lt; 0°C</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- STEP 3: ANSWER RESULTS (SUBMITTED STATE / WAITING END) -->
+            <div id="p-step-result" class="max-w-md mx-auto bg-slate-900/95 border border-indigo-950 p-8 rounded-2xl shadow-2xl text-center space-y-6 hidden">
+                <div id="result-icon-container" class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl shadow-lg">
+                    <!-- Dynamic checkmark or wait icon -->
+                </div>
+                <div class="space-y-2">
+                    <h2 id="result-status-title" class="text-2xl font-bold">Bạn đã nộp đáp án!</h2>
+                    <p id="result-speed-info" class="text-indigo-400 font-semibold text-sm">Thời gian phản hồi: 1.2s</p>
+                    <p class="text-slate-400 text-xs">Vui lòng chờ các tài xế khác hoàn tất chặng đua...</p>
+                </div>
+                <div class="bg-slate-950 p-4 rounded-xl border border-slate-900 text-left text-xs text-slate-400 space-y-2">
+                    <div class="font-bold text-slate-300">💡 Giải thích từ hệ thống:</div>
+                    <div id="result-explanation">Theo quy chuẩn chuỗi cung ứng lạnh, nhiệt độ phải luôn duy trì từ 2-8°C.</div>
+                </div>
+            </div>
+
+            <!-- STEP 4: INTERMEDIATE LEADERBOARD (PLAYER PERSPECTIVE) -->
+            <div id="p-step-leaderboard" class="max-w-md mx-auto bg-slate-900/90 border border-indigo-950 p-6 rounded-2xl shadow-xl space-y-6 hidden">
+                <div class="text-center">
+                    <span class="text-[10px] font-bold tracking-widest text-indigo-400 uppercase">KẾT QUẢ VÒNG ĐUA</span>
+                    <h3 class="text-xl font-bold text-white">Bảng Xếp Hạng Hiện Tại</h3>
+                </div>
+                
+                <!-- Simple Player Ranking -->
+                <div class="space-y-2" id="p-ranking-list">
+                    <!-- Dynamic items -->
+                </div>
+
+                <div class="text-center pt-2">
+                    <p class="text-xs text-slate-500">Chờ host bấm chuyển tiếp sang câu hỏi kế...</p>
+                </div>
+            </div>
+
+            <!-- STEP 5: FINAL GAME OVER SCREEN -->
+            <div id="p-step-gameover" class="max-w-md mx-auto text-center space-y-8 hidden">
+                <div class="space-y-2">
+                    <div class="text-6xl">🏆</div>
+                    <h2 class="text-3xl font-black bg-gradient-to-r from-amber-400 via-yellow-300 to-orange-500 bg-clip-text text-transparent">HOÀN THÀNH CUỘC ĐUA!</h2>
+                    <p class="text-slate-400 text-sm">Chúc mừng bạn đã hoàn thành chặng thi đấu chuyên môn GSDP.</p>
+                </div>
+
+                <div class="bg-slate-900/95 border border-indigo-950 p-6 rounded-2xl shadow-xl space-y-4">
+                    <div class="flex justify-around py-4 border-b border-indigo-950/60">
+                        <div>
+                            <span class="text-xs text-slate-500 block">HẠNG CỦA BẠN</span>
+                            <span id="final-rank" class="text-2xl font-bold text-yellow-500">#1</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-slate-500 block">TỔNG ĐIỂM</span>
+                            <span id="final-score" class="text-2xl font-bold text-white">4,850</span>
+                        </div>
+                    </div>
+                    <div class="p-3 bg-indigo-950/20 rounded-xl border border-indigo-500/10 text-xs text-indigo-300">
+                        Phần thưởng thực tế sẽ được Ban Tổ Chức trao dựa trên Bảng Xếp Hạng chính thức của Host!
+                    </div>
+                </div>
+
+                <button onclick="resetGamePlayer()" class="px-6 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl transition-all">
+                    Chơi lại từ đầu
+                </button>
+            </div>
+
+        </div>
+
+        <!-- ================= HOST VIEW (ADMIN/LARGE SCREEN) ================= -->
+        <div id="host-view" class="space-y-6 hidden">
+            
+            <!-- HOST STEP 1: LOBBY (WAITING PLAYERS) -->
+            <div id="h-step-lobby" class="bg-slate-900/90 border border-indigo-950 p-8 rounded-2xl shadow-2xl space-y-8 text-center">
+                <div class="space-y-3">
+                    <span class="text-xs font-bold bg-indigo-950 text-indigo-400 px-3 py-1.5 rounded-full border border-indigo-500/20 uppercase tracking-widest">
+                        MÀN HÌNH CHÍNH HOST
+                    </span>
+                    <h2 class="text-3xl font-black text-white">Phòng Chờ Cuộc Đua GSDP</h2>
+                    <p class="text-slate-400 max-w-xl mx-auto text-sm">
+                        Quét QR Code hoặc mời nhân viên truy cập vào liên kết để bắt đầu cuộc đua sát hạch kiến thức giao nhận chuẩn GSDP.
+                    </p>
+                </div>
+
+                <!-- Fake QR Code representation -->
+                <div class="flex flex-col md:flex-row items-center justify-center gap-8 py-4">
+                    <div class="bg-white p-4 rounded-xl shadow-lg inline-block">
+                        <!-- Simulated QR Code SVG -->
+                        <svg class="w-36 h-36" viewBox="0 0 100 100">
+                            <rect width="100" height="100" fill="white"/>
+                            <!-- Corners -->
+                            <rect x="10" y="10" width="20" height="20" fill="#1e1b4b"/>
+                            <rect x="13" y="13" width="14" height="14" fill="white"/>
+                            <rect x="15" y="15" width="10" height="10" fill="#1e1b4b"/>
+                            
+                            <rect x="70" y="10" width="20" height="20" fill="#1e1b4b"/>
+                            <rect x="73" y="13" width="14" height="14" fill="white"/>
+                            <rect x="75" y="15" width="10" height="10" fill="#1e1b4b"/>
+
+                            <rect x="10" y="70" width="20" height="20" fill="#1e1b4b"/>
+                            <rect x="13" y="73" width="14" height="14" fill="white"/>
+                            <rect x="15" y="75" width="10" height="10" fill="#1e1b4b"/>
+                            <!-- Noise pattern -->
+                            <rect x="35" y="15" width="10" height="10" fill="#1e1b4b"/>
+                            <rect x="50" y="25" width="15" height="10" fill="#1e1b4b"/>
+                            <rect x="35" y="45" width="20" height="15" fill="#1e1b4b"/>
+                            <rect x="15" y="45" width="10" height="15" fill="#1e1b4b"/>
+                            <rect x="70" y="45" width="15" height="25" fill="#1e1b4b"/>
+                            <rect x="45" y="70" width="15" height="15" fill="#1e1b4b"/>
+                            <rect x="75" y="75" width="15" height="15" fill="#1e1b4b"/>
+                        </svg>
+                        <span class="text-[9px] text-slate-800 font-bold block mt-1">QUÉT ĐỂ ĐUA</span>
+                    </div>
+
+                    <div class="text-left space-y-4">
+                        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-1.5">
+                            <div class="text-xs text-slate-500 uppercase tracking-wider font-bold">SỐ LƯỢNG THÀNH VIÊN ĐÃ VÀO</div>
+                            <div class="text-4xl font-extrabold text-indigo-400" id="h-lobby-count">0</div>
+                        </div>
+                        <button onclick="startRace()" class="bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white font-extrabold px-8 py-4 rounded-xl shadow-lg shadow-emerald-500/20 transition-all flex items-center gap-3">
+                            <span>BẮT ĐẦU CUỘC ĐUA</span>
+                            <i class="fa-solid fa-flag-checkered text-lg animate-bounce"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Players Grid -->
+                <div class="space-y-3 text-left">
+                    <h3 class="text-sm font-bold text-slate-400 uppercase tracking-wider">Danh sách tuyển thủ trong sảnh chờ:</h3>
+                    <div id="h-players-list" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                        <!-- Simulated player cards showing real-time entry -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOST STEP 2: ACTIVE QUESTION SCREEN -->
+            <div id="h-step-question" class="space-y-6 hidden">
+                <div class="bg-slate-900/90 border border-indigo-950 p-8 rounded-2xl shadow-xl space-y-6">
+                    <div class="flex justify-between items-center border-b border-indigo-950/60 pb-4">
+                        <span class="text-sm font-extrabold text-indigo-400 tracking-widest bg-indigo-950 px-4 py-2 rounded-full">
+                            CÂU HỎI HIỆN TẠI: <span id="h-question-num">1</span>/10
+                        </span>
+                        <div class="flex items-center gap-2 bg-rose-950/50 text-rose-400 px-4 py-2 rounded-full border border-rose-500/20 font-bold text-base">
+                            <i class="fa-solid fa-stopwatch animate-spin"></i>
+                            <span id="h-timer">10 giây</span>
+                        </div>
+                    </div>
+
+                    <h2 id="h-question-text" class="text-2xl md:text-3xl font-extrabold text-white leading-relaxed text-center">
+                        Nhiệt độ bảo quản chuẩn cho các sản phẩm hàng lạnh xuyên suốt quá trình vận chuyển là bao nhiêu?
+                    </h2>
+
+                    <!-- Graphical Timer Progress -->
+                    <div class="w-full bg-slate-950 h-3 rounded-full overflow-hidden">
+                        <div id="h-timer-bar" class="bg-gradient-to-r from-rose-500 via-amber-500 to-indigo-500 h-full w-full transition-all duration-100 ease-linear"></div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-red-950/20 border border-red-900/20 p-4 rounded-xl flex items-center gap-3">
+                            <span class="w-8 h-8 rounded bg-red-600 text-white flex items-center justify-center font-bold text-sm">A</span>
+                            <span id="h-ans-A" class="text-slate-300 font-medium text-sm">0°C - 10°C</span>
+                        </div>
+                        <div class="bg-blue-950/20 border border-blue-900/20 p-4 rounded-xl flex items-center gap-3">
+                            <span class="w-8 h-8 rounded bg-blue-600 text-white flex items-center justify-center font-bold text-sm">B</span>
+                            <span id="h-ans-B" class="text-slate-300 font-medium text-sm">2°C - 8°C</span>
+                        </div>
+                        <div class="bg-amber-950/20 border border-amber-900/20 p-4 rounded-xl flex items-center gap-3">
+                            <span class="w-8 h-8 rounded bg-amber-600 text-white flex items-center justify-center font-bold text-sm">C</span>
+                            <span id="h-ans-C" class="text-slate-300 font-medium text-sm">5°C - 15°C</span>
+                        </div>
+                        <div class="bg-green-950/20 border border-green-900/20 p-4 rounded-xl flex items-center gap-3">
+                            <span class="w-8 h-8 rounded bg-green-600 text-white flex items-center justify-center font-bold text-sm">D</span>
+                            <span id="h-ans-D" class="text-slate-300 font-medium text-sm">&lt; 0°C</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/90 border border-indigo-950 p-6 rounded-2xl flex justify-between items-center">
+                    <div class="text-sm text-slate-400">
+                        <i class="fa-solid fa-users mr-1"></i> Số lượng phản hồi: <strong class="text-indigo-400" id="h-answers-received">0/10</strong>
+                    </div>
+                    <button onclick="skipTimer()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 px-6 py-2.5 rounded-xl font-bold text-xs transition-all">
+                        Xem đáp án ngay <i class="fa-solid fa-forward ml-1"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- HOST STEP 3: LEADERBOARD AFTER QUESTION -->
+            <div id="h-step-leaderboard" class="space-y-6 hidden">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <!-- Left: Answer Breakdown Stats -->
+                    <div class="bg-slate-900/90 border border-indigo-950 p-6 rounded-2xl space-y-4">
+                        <h3 class="text-base font-bold text-white border-b border-indigo-950/60 pb-2">Thống Kê Vòng Đua</h3>
+                        <div class="space-y-3">
+                            <div class="space-y-1">
+                                <div class="flex justify-between text-xs font-semibold">
+                                    <span class="text-slate-400">Đúng quy chuẩn (Đáp án chuẩn):</span>
+                                    <span class="text-indigo-400" id="h-stats-correct">80%</span>
+                                </div>
+                                <div class="w-full bg-slate-950 h-2 rounded-full overflow-hidden">
+                                    <div id="h-stats-correct-bar" class="bg-indigo-500 h-full" style="width: 80%"></div>
+                                </div>
+                            </div>
+                            <div class="p-3 bg-indigo-950/20 rounded-xl border border-indigo-500/10 space-y-1">
+                                <span class="text-[10px] font-bold text-indigo-400 block uppercase">GIẢI THÍCH CHUYÊN MÔN:</span>
+                                <p id="h-explanation-text" class="text-xs text-slate-300 leading-relaxed">
+                                    Theo quy chuẩn chuỗi cung ứng lạnh, nhiệt độ phải luôn duy trì từ 2-8°C.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Middle & Right: Leaderboard Main Stage -->
+                    <div class="md:col-span-2 bg-slate-900/90 border border-indigo-950 p-6 rounded-2xl space-y-4">
+                        <div class="flex justify-between items-center border-b border-indigo-950/60 pb-3">
+                            <h3 class="text-lg font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-trophy text-yellow-500"></i> BẢNG XẾP HẠNG TOP 5 TÀI XẾ
+                            </h3>
+                            <button id="host-action-btn" onclick="nextQuestion()" class="bg-gradient-to-r from-indigo-500 to-violet-600 hover:from-indigo-600 hover:to-violet-700 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs shadow-md transition-all">
+                                CÂU KẾ TIẾP <i class="fa-solid fa-chevron-right ml-1"></i>
+                            </button>
+                        </div>
+
+                        <!-- Top 5 Leaderboard Race List -->
+                        <div class="space-y-2.5" id="h-leaderboard-list">
+                            <!-- Dynamic Leaderboard list -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOST STEP 4: FINAL WINNERS (PODIUM) -->
+            <div id="h-step-podium" class="bg-slate-900/90 border border-indigo-950 p-8 rounded-2xl shadow-2xl space-y-10 text-center hidden">
+                <div class="space-y-2">
+                    <span class="text-xs font-bold text-indigo-400 tracking-widest uppercase">KẾT THÚC CHẶNG ĐUA CHUNG CUỘC</span>
+                    <h2 class="text-4xl font-extrabold bg-gradient-to-r from-yellow-400 via-amber-300 to-orange-500 bg-clip-text text-transparent uppercase">VINH DANH NHÀ VÔ ĐỊCH GSDP</h2>
+                    <p class="text-slate-400 text-sm max-w-lg mx-auto">Kiến thức vững chắc bảo vệ chuỗi chất lượng vắc-xin và sản phẩm giao nhận!</p>
+                </div>
+
+                <!-- Visual Podium UI -->
+                <div class="flex flex-col sm:flex-row justify-center items-end gap-6 max-w-2xl mx-auto py-8">
+                    
+                    <!-- 2nd Place -->
+                    <div class="flex flex-col items-center w-full sm:w-1/3 order-2 sm:order-1">
+                        <div class="text-4xl">🥈</div>
+                        <div id="podium-2-avatar" class="text-4xl mb-1">🏍️</div>
+                        <div id="podium-2-name" class="font-bold text-slate-300 text-sm truncate max-w-full">Trần Thị B</div>
+                        <div id="podium-2-score" class="text-xs text-indigo-400 font-bold mb-2">4,200 Điểm</div>
+                        <div class="w-full bg-slate-800/80 border border-slate-700 rounded-t-xl h-24 flex items-center justify-center font-black text-2xl text-slate-400">
+                            #2
+                        </div>
+                    </div>
+
+                    <!-- 1st Place (Center) -->
+                    <div class="flex flex-col items-center w-full sm:w-1/3 order-1 sm:order-2 scale-105">
+                        <div class="text-5xl animate-bounce">👑</div>
+                        <div id="podium-1-avatar" class="text-5xl mb-1">🚚</div>
+                        <div id="podium-1-name" class="font-extrabold text-yellow-400 text-base truncate max-w-full">Nguyễn Văn A</div>
+                        <div id="podium-1-score" class="text-xs text-yellow-500 font-black mb-2">4,850 Điểm</div>
+                        <div class="w-full bg-gradient-to-t from-indigo-900 to-indigo-850 border border-indigo-500/30 rounded-t-xl h-36 flex items-center justify-center font-black text-4xl text-yellow-400 shadow-xl shadow-indigo-500/10">
+                            #1
+                        </div>
+                    </div>
+
+                    <!-- 3rd Place -->
+                    <div class="flex flex-col items-center w-full sm:w-1/3 order-3 sm:order-3">
+                        <div class="text-4xl">🥉</div>
+                        <div id="podium-3-avatar" class="text-4xl mb-1">🧪</div>
+                        <div id="podium-3-name" class="font-bold text-amber-600 text-sm truncate max-w-full">Lê Văn C</div>
+                        <div id="podium-3-score" class="text-xs text-indigo-400 font-bold mb-2">3,900 Điểm</div>
+                        <div class="w-full bg-slate-850/50 border border-slate-800 rounded-t-xl h-16 flex items-center justify-center font-black text-xl text-amber-700">
+                            #3
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="flex justify-center gap-4 border-t border-indigo-950/60 pt-6">
+                    <button onclick="resetGameHost()" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-3 rounded-xl text-xs transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-arrows-rotate"></i> Tạo lại lượt đua mới
+                    </button>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER INFOBAR -->
+    <footer class="bg-slate-950 py-3 text-center text-[10px] text-slate-500 border-t border-slate-900">
+        <div>Bản quyền thuộc về GSDP Distribution Network Engine • Version 1.2.0-Realtime</div>
+    </footer>
+
+    <!-- INLINE SIMULATOR ENGINE (FOR DECODING COMPILATION ON SINGLE CANVAS ENVIRONMENT) -->
+    <script>
+        // Database Loaded from Bo cau hoi.docx
+        const QUESTION_DATABASE = [
+            {
+                id: 1,
+                question: "Nhiệt độ bảo quản chuẩn cho các sản phẩm hàng lạnh xuyên suốt quá trình vận chuyển là bao nhiêu?",
+                answers: { A: "0°C - 10°C", B: "2°C - 8°C", C: "5°C - 15°C", D: "< 0°C" },
+                correct: "B",
+                explain: "Theo quy chuẩn chuỗi cung ứng lạnh, nhiệt độ phải luôn duy trì từ 2-8°C."
+            },
+            {
+                id: 2,
+                question: 'Nguyên tắc sắp xếp hàng hóa lên xe "hàng dỡ trước thì xếp sau cùng" được gọi là gì?',
+                answers: { A: "FIFO (First In First Out)", B: "FEFO (First Expired First Out)", C: "LIFO (Last In First Out)", D: "JIT (Just In Time)" },
+                correct: "C",
+                explain: "Đây là nguyên tắc xếp xe tối ưu để thuận tiện cho lộ trình giao hàng."
+            },
+            {
+                id: 3,
+                question: "Đối với thùng bảo quản VAQ 23L, nhiệt độ an toàn khi đến nhân viên tỉnh nên duy trì ở mức nào để lưu nhiệt lâu nhất?",
+                answers: { A: "2-4 độ", B: "4-6 độ", C: "5-6 độ", D: "8-10 độ" },
+                correct: "B",
+                explain: "Thùng VAQ 23L lưu nhiệt tốt nhất ở khoảng 4-6 độ."
+            },
+            {
+                id: 4,
+                question: "Khi khách hàng không nghe máy, nhân viên giao nhận cần gọi lại tối thiểu bao nhiêu lần trước khi báo cáo nhóm?",
+                answers: { A: "1 lần", B: "2 lần", C: "3 lần", D: "5 lần" },
+                correct: "C",
+                explain: "Phải gọi tối thiểu 3 lần, mỗi lần cách nhau ít nhất 15-30 phút."
+            },
+            {
+                id: 5,
+                question: "Thời hạn bắt buộc để nộp tiền COD thu hộ về Công ty sau khi giao hàng thành công là bao lâu?",
+                answers: { A: "12 giờ", B: "24 giờ", C: "48 giờ", D: "Cuối tuần" },
+                correct: "B",
+                explain: "Quy định nộp tiền thu hộ là trong vòng 24 giờ kể từ khi thu."
+            },
+            {
+                id: 6,
+                question: "Đâu là phương pháp nhận hàng thực tế trên ứng dụng được khuyến khích áp dụng vì tính hiện đại và tối ưu?",
+                answers: { A: "Tick từng đơn thủ công", B: "Nhận tất cả (không kiểm)", C: "Quét mã Barcode", D: "Ghi sổ tay" },
+                correct: "C",
+                explain: "Quét barcode bằng camera điện thoại giúp trạng thái nhảy tự động và chính xác nhất."
+            },
+            {
+                id: 7,
+                question: "Khi phát hiện hàng hóa bị đổ vỡ hoặc chảy tràn, bước đầu tiên nhân viên giao nhận cần làm là gì?",
+                answers: { A: "Mang đi tiêu hủy ngay", B: "Gọi cho khách hàng", C: "Cho vào túi nilon và bảo quản cách ly", D: "Lau sạch và giao tiếp" },
+                correct: "C",
+                explain: "Phải cách ly ngay lập tức để tránh ảnh hưởng đến các sản phẩm khác trên xe."
+            },
+            {
+                id: 8,
+                question: "Cú pháp chuyển khoản nộp tiền COD nào sau đây là đúng quy chế của GSDP?",
+                answers: { A: "[Tên NV] - [Số tiền]", B: "[Chi nhánh] - [Tên NV]", C: "[Chi nhánh] - [Tên NV] - [Mã bảng kê]", D: "[Mã đơn] - [Tên NV]" },
+                correct: "C",
+                explain: "Cú pháp đúng giúp kế toán đối soát nhanh: Chi nhánh - Họ tên - Mã bảng kê trên App."
+            },
+            {
+                id: 9,
+                question: "Chỉ số KPI mục tiêu cho tỷ lệ giao hàng thành công (Giao TC) được quy định là bao nhiêu?",
+                answers: { A: ">= 90%", B: ">= 95%", C: ">= 98%", D: "100%" },
+                correct: "C",
+                explain: "Tỷ lệ hoàn thành đơn trên tổng sản lượng phân tuyến phải đạt từ 98% trở lên."
+            },
+            {
+                id: 10,
+                question: "Hành vi nào sau đây bị nghiêm cấm tuyệt đối đối với nhân viên giao nhận trong giờ làm việc?",
+                answers: { A: "Mặc đồng phục công ty", B: "Sử dụng rượu bia, chất kích thích", C: "Chụp hình biển hiệu nhà thuốc", D: "Gọi điện hẹn khách" },
+                correct: "B",
+                explain: "Sử dụng chất kích thích gây nguy hiểm khi lái xe và ảnh hưởng nghiêm trọng đến uy tín công ty."
+            }
+        ];
+
+        // ===== GAME REALTIME SYSTEM ENGINE (Local Simulator with shared State) =====
+        // Since we are running on a single file prototype for seamless experience, 
+        // we've built a robust in-memory event-driven simulator that fully mimics 
+        // a multi-user server database setup like Supabase/Firebase Real-time.
+        const GameState = {
+            role: 'player', // 'player' or 'host'
+            session: {
+                status: 'LOBBY', // 'LOBBY', 'PLAYING', 'LEADERBOARD', 'FINISHED'
+                currentQuestionIndex: 0,
+                questionStartTime: null,
+                timerValue: 10,
+                timerInterval: null
+            },
+            players: [
+                { id: 'bot-1', name: 'Nguyễn Văn Tiến (Chi nhánh HN)', avatar: '🚚', score: 3850, lastAnswerTime: 1200, lastAnswer: 'B', isCorrect: true },
+                { id: 'bot-2', name: 'Lê Minh Hoàng (Sài Gòn)', avatar: '🏍️', score: 4120, lastAnswerTime: 850, lastAnswer: 'B', isCorrect: true },
+                { id: 'bot-3', name: 'Phạm Thanh Thảo (Đà Nẵng)', avatar: '🧪', score: 2950, lastAnswerTime: 2300, lastAnswer: 'A', isCorrect: false },
+                { id: 'bot-4', name: 'Đỗ Quốc Việt (Cần Thơ)', avatar: '📦', score: 3200, lastAnswerTime: 1800, lastAnswer: 'B', isCorrect: true }
+            ],
+            currentPlayer: {
+                id: 'player-id-' + Math.floor(Math.random() * 1000),
+                name: '',
+                avatar: '🚚',
+                score: 0,
+                lastAnswerTime: null,
+                lastAnswer: '',
+                isCorrect: null
+            }
+        };
+
+        // Initialize UI State
+        window.onload = function() {
+            updateRoleUI();
+            updateHostLobbyPlayers();
+            document.getElementById('player-count-indicator').innerText = `${GameState.players.length} người tham gia`;
+        }
+
+        // ====== SWITCH ROLES (HOST / PLAYER) FOR DEMONSTRATION =====
+        function switchRole(role) {
+            GameState.role = role;
+            
+            const playerBtn = document.getElementById('switch-player-btn');
+            const hostBtn = document.getElementById('switch-host-btn');
+            const playerView = document.getElementById('player-view');
+            const hostView = document.getElementById('host-view');
+
+            if (role === 'player') {
+                playerBtn.classList.add('bg-indigo-600', 'text-white');
+                playerBtn.classList.remove('text-slate-400');
+                hostBtn.classList.add('text-slate-400');
+                hostBtn.classList.remove('bg-indigo-600', 'text-white');
+                
+                playerView.classList.remove('hidden');
+                hostView.classList.add('hidden');
+            } else {
+                hostBtn.classList.add('bg-indigo-600', 'text-white');
+                hostBtn.classList.remove('text-slate-400');
+                playerBtn.classList.add('text-slate-400');
+                playerBtn.classList.remove('bg-indigo-600', 'text-white');
+                
+                hostView.classList.remove('hidden');
+                playerView.classList.add('hidden');
+            }
+            updateRoleUI();
+        }
+
+        // Update corresponding view displays
+        function updateRoleUI() {
+            // Player Views
+            document.getElementById('p-step-lobby').classList.add('hidden');
+            document.getElementById('p-step-waiting').classList.add('hidden');
+            document.getElementById('p-step-question').classList.add('hidden');
+            document.getElementById('p-step-result').classList.add('hidden');
+            document.getElementById('p-step-leaderboard').classList.add('hidden');
+            document.getElementById('p-step-gameover').classList.add('hidden');
+
+            // Host Views
+            document.getElementById('h-step-lobby').classList.add('hidden');
+            document.getElementById('h-step-question').classList.add('hidden');
+            document.getElementById('h-step-leaderboard').classList.add('hidden');
+            document.getElementById('h-step-podium').classList.add('hidden');
+
+            if (GameState.role === 'player') {
+                if (GameState.currentPlayer.name === '') {
+                    document.getElementById('p-step-lobby').classList.remove('hidden');
+                } else if (GameState.session.status === 'LOBBY') {
+                    document.getElementById('p-step-waiting').classList.remove('hidden');
+                    document.getElementById('p-display-name').innerText = GameState.currentPlayer.name;
+                } else if (GameState.session.status === 'PLAYING') {
+                    if (GameState.currentPlayer.lastAnswer !== '') {
+                        showPlayerResultScreen();
+                    } else {
+                        document.getElementById('p-step-question').classList.remove('hidden');
+                        loadPlayerQuestion();
+                    }
+                } else if (GameState.session.status === 'LEADERBOARD') {
+                    document.getElementById('p-step-leaderboard').classList.remove('hidden');
+                    renderPlayerLeaderboard();
+                } else if (GameState.session.status === 'FINISHED') {
+                    document.getElementById('p-step-gameover').classList.remove('hidden');
+                    renderFinalResults();
+                }
+            } else { // Host view
+                if (GameState.session.status === 'LOBBY') {
+                    document.getElementById('h-step-lobby').classList.remove('hidden');
+                    updateHostLobbyPlayers();
+                } else if (GameState.session.status === 'PLAYING') {
+                    document.getElementById('h-step-question').classList.remove('hidden');
+                    loadHostQuestion();
+                } else if (GameState.session.status === 'LEADERBOARD') {
+                    document.getElementById('h-step-leaderboard').classList.remove('hidden');
+                    renderHostLeaderboard();
+                } else if (GameState.session.status === 'FINISHED') {
+                    document.getElementById('h-step-podium').classList.remove('hidden');
+                    renderFinalPodium();
+                }
+            }
+        }
+
+        // ================= PLAYER LOBBY PROCESS =================
+        let chosenAvatar = '🚚';
+        function selectAvatar(avatar) {
+            chosenAvatar = avatar;
+            const buttons = document.querySelectorAll('.avatar-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.includes(avatar)) {
+                    btn.classList.add('border-indigo-500', 'bg-indigo-950/40');
+                } else {
+                    btn.classList.remove('border-indigo-500', 'bg-indigo-950/40');
+                }
+            });
+        }
+
+        function joinLobby() {
+            const nameInput = document.getElementById('p-name-input').value.trim();
+            if (!nameInput) {
+                alert("Vui lòng nhập tên của bạn trước khi bắt đầu!");
+                return;
+            }
+            GameState.currentPlayer.name = nameInput;
+            GameState.currentPlayer.avatar = chosenAvatar;
+            
+            // Add user directly into active list simulation
+            const exists = GameState.players.some(p => p.id === GameState.currentPlayer.id);
+            if (!exists) {
+                GameState.players.push(GameState.currentPlayer);
+            }
+            
+            // Update total counters
+            document.getElementById('player-count-indicator').innerText = `${GameState.players.length} người tham gia`;
+            document.getElementById('h-lobby-count').innerText = GameState.players.length;
+
+            updateRoleUI();
+            updateHostLobbyPlayers();
+        }
+
+        function updateHostLobbyPlayers() {
+            const listEl = document.getElementById('h-players-list');
+            listEl.innerHTML = '';
+            
+            GameState.players.forEach(p => {
+                const isReal = p.id === GameState.currentPlayer.id;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-xl border flex items-center gap-3 transition-all ${isReal ? 'bg-indigo-950/50 border-indigo-500/40' : 'bg-slate-950/50 border-slate-800'}`;
+                card.innerHTML = `
+                    <span class="text-2xl">${p.avatar}</span>
+                    <span class="text-xs font-semibold text-slate-300 truncate max-w-[120px]">${p.name} ${isReal ? '(Bạn)' : ''}</span>
+                `;
+                listEl.appendChild(card);
+            });
+            document.getElementById('h-lobby-count').innerText = GameState.players.length;
+        }
+
+        // ================= MULTIPLAYER GAME LOOP CONTROL (BY HOST) =================
+        function startRace() {
+            GameState.session.status = 'PLAYING';
+            GameState.session.currentQuestionIndex = 0;
+            
+            // Reset player states for start
+            GameState.players.forEach(p => {
+                p.score = 0;
+                p.lastAnswer = '';
+                p.lastAnswerTime = null;
+            });
+
+            startQuestionCountdown();
+            updateRoleUI();
+        }
+
+        function startQuestionCountdown() {
+            GameState.session.timerValue = 10;
+            GameState.session.questionStartTime = Date.now();
+            
+            // Simulating real-time responses from other simulated drivers
+            simulateOtherPlayersAnswering();
+
+            if (GameState.session.timerInterval) clearInterval(GameState.session.timerInterval);
+            
+            GameState.session.timerInterval = setInterval(() => {
+                GameState.session.timerValue -= 0.1;
+                
+                // Update UIs
+                const percent = (GameState.session.timerValue / 10) * 100;
+                
+                const pBar = document.getElementById('p-timer-bar');
+                const pText = document.getElementById('p-timer');
+                if (pBar && pText) {
+                    pBar.style.width = `${percent}%`;
+                    pText.innerText = `${Math.ceil(GameState.session.timerValue)}s`;
+                }
+
+                const hBar = document.getElementById('h-timer-bar');
+                const hText = document.getElementById('h-timer');
+                if (hBar && hText) {
+                    hBar.style.width = `${percent}%`;
+                    hText.innerText = `${Math.ceil(GameState.session.timerValue)} giây`;
+                }
+
+                // If time's up
+                if (GameState.session.timerValue <= 0) {
+                    clearInterval(GameState.session.timerInterval);
+                    evaluateQuestionTurn();
+                }
+            }, 100);
+        }
+
+        function loadPlayerQuestion() {
+            const q = QUESTION_DATABASE[GameState.session.currentQuestionIndex];
+            document.getElementById('p-question-num').innerText = q.id;
+            document.getElementById('p-question-text').innerText = q.question;
+            document.getElementById('text-ans-A').innerText = q.answers.A;
+            document.getElementById('text-ans-B').innerText = q.answers.B;
+            document.getElementById('text-ans-C').innerText = q.answers.C;
+            document.getElementById('text-ans-D').innerText = q.answers.D;
+
+            // Reset buttons styling
+            ['A', 'B', 'C', 'D'].forEach(letter => {
+                const btn = document.getElementById(`btn-ans-${letter}`);
+                btn.disabled = false;
+                btn.style.opacity = '1';
+            });
+        }
+
+        function loadHostQuestion() {
+            const q = QUESTION_DATABASE[GameState.session.currentQuestionIndex];
+            document.getElementById('h-question-num').innerText = q.id;
+            document.getElementById('h-question-text').innerText = q.question;
+            document.getElementById('h-ans-A').innerText = q.answers.A;
+            document.getElementById('h-ans-B').innerText = q.answers.B;
+            document.getElementById('h-ans-C').innerText = q.answers.C;
+            document.getElementById('h-ans-D').innerText = q.answers.D;
+            document.getElementById('h-answers-received').innerText = `0/${GameState.players.length}`;
+        }
+
+        // ================= PLAYER ACTIONS (SUBMIT ANSWER) =================
+        function submitAnswer(letter) {
+            const now = Date.now();
+            const elapsedMs = now - GameState.session.questionStartTime;
+            
+            GameState.currentPlayer.lastAnswer = letter;
+            GameState.currentPlayer.lastAnswerTime = elapsedMs;
+
+            // Disable buttons
+            ['A', 'B', 'C', 'D'].forEach(l => {
+                const btn = document.getElementById(`btn-ans-${l}`);
+                btn.disabled = true;
+                if (l !== letter) {
+                    btn.style.opacity = '0.4';
+                }
+            });
+
+            // Fast update to simulator
+            const match = GameState.players.find(p => p.id === GameState.currentPlayer.id);
+            if (match) {
+                match.lastAnswer = letter;
+                match.lastAnswerTime = elapsedMs;
+            }
+
+            // Show result screen immediately waiting for others
+            showPlayerResultScreen();
+            updateHostResponsesCount();
+        }
+
+        function updateHostResponsesCount() {
+            const answeredCount = GameState.players.filter(p => p.lastAnswer !== '').length;
+            const text = document.getElementById('h-answers-received');
+            if (text) {
+                text.innerText = `${answeredCount}/${GameState.players.length}`;
+            }
+        }
+
+        function showPlayerResultScreen() {
+            document.getElementById('p-step-question').classList.add('hidden');
+            const resultScreen = document.getElementById('p-step-result');
+            resultScreen.classList.remove('hidden');
+
+            const iconContainer = document.getElementById('result-icon-container');
+            const title = document.getElementById('result-status-title');
+            const speedInfo = document.getElementById('result-speed-info');
+            const exp = document.getElementById('result-explanation');
+
+            const q = QUESTION_DATABASE[GameState.session.currentQuestionIndex];
+
+            iconContainer.className = "w-20 h-20 rounded-full mx-auto flex items-center justify-center text-4xl shadow-lg bg-indigo-950 border border-indigo-500/20 text-indigo-400";
+            iconContainer.innerHTML = `<i class="fa-solid fa-clock animate-pulse"></i>`;
+            title.innerText = "Ghi nhận phản hồi thành công!";
+            speedInfo.innerText = `Thời gian bấm máy: ${(GameState.currentPlayer.lastAnswerTime / 1000).toFixed(2)} giây`;
+            exp.innerText = "Hệ thống sẽ chấm điểm tự động và công bố khi chặng đua kết thúc.";
+        }
+
+        // Simulating the other active multi-user drivers on network
+        function simulateOtherPlayersAnswering() {
+            GameState.players.forEach(p => {
+                if (p.id !== GameState.currentPlayer.id) {
+                    // Randomise simulated reply delay (from 0.5s to 9s)
+                    const randomDelay = 500 + Math.random() * 8000;
+                    const q = QUESTION_DATABASE[GameState.session.currentQuestionIndex];
+                    
+                    // Simulate random answer distributions
+                    const options = ['A', 'B', 'C', 'D'];
+                    // 70% chance they choose correct answer
+                    const finalAnswer = Math.random() < 0.7 ? q.correct : options[Math.floor(Math.random() * 4)];
+
+                    p.lastAnswer = ''; // Reset state
+                    setTimeout(() => {
+                        if (GameState.session.status === 'PLAYING') {
+                            p.lastAnswer = finalAnswer;
+                            p.lastAnswerTime = randomDelay;
+                            updateHostResponsesCount();
+                        }
+                    }, randomDelay);
+                }
+            });
+        }
+
+        // ================= SCORE CALCULATION & EVALUATION =================
+        function calculatePoints(isCorrect, elapsedMs) {
+            if (!isCorrect) return 0;
+            const basePoints = 500;
+            
+            // Limit answer window to max 10 seconds (10,000ms)
+            const clampedTime = Math.min(Math.max(elapsedMs, 0), 10000);
+            
+            // Time ratio remaining (faster = larger ratio)
+            const timeRatio = (10000 - clampedTime) / 10000; 
+            const timeBonus = Math.round(timeRatio * 500); 
+
+            return basePoints + timeBonus;
+        }
+
+        function skipTimer() {
+            clearInterval(GameState.session.timerInterval);
+            evaluateQuestionTurn();
+        }
+
+        function evaluateQuestionTurn() {
+            const q = QUESTION_DATABASE[GameState.session.currentQuestionIndex];
+            
+            // Score all players in real-time pool
+            GameState.players.forEach(p => {
+                const correct = p.lastAnswer === q.correct;
+                p.isCorrect = correct;
+                
+                if (correct) {
+                    const earned = calculatePoints(true, p.lastAnswerTime || 10000);
+                    p.score += earned;
+                }
+            });
+
+            // Update session status
+            GameState.session.status = 'LEADERBOARD';
+            updateRoleUI();
+        }
+
+        // ================= LEADERBOARD RENDER logic =================
+        function renderHostLeaderboard() {
+            const listEl = document.getElementById('h-leaderboard-list');
+            listEl.innerHTML = '';
+
+            // Core Logic: Sort and Filter Top 5 players with highest scores
+            const sortedPlayers = [...GameState.players].sort((a, b) => b.score - a.score);
+            const top5 = sortedPlayers.slice(0, 5);
+
+            top5.forEach((p, idx) => {
+                const isReal = p.id === GameState.currentPlayer.id;
+                const item = document.createElement('div');
+                
+                // Medals visual
+                let rankVisual = `<span class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center font-bold text-sm">${idx + 1}</span>`;
+                if (idx === 0) rankVisual = `<span class="text-2xl">🥇</span>`;
+                if (idx === 1) rankVisual = `<span class="text-2xl">🥈</span>`;
+                if (idx === 2) rankVisual = `<span class="text-2xl">🥉</span>`;
+
+                item.className = `p-4 rounded-xl flex items-center justify-between transition-all ${isReal ? 'bg-indigo-950/50 border border-indigo-500/30' : 'bg-slate-950/40 border border-slate-800/60'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        ${rankVisual}
+                        <span class="text-2xl">${p.avatar}</span>
+                        <div>
+                            <span class="font-bold text-slate-200 block text-sm">${p.name} ${isReal ? '(Bạn)' : ''}</span>
+                            <span class="text-[10px] text-slate-500 font-semibold uppercase">Tốc độ: ${(p.lastAnswerTime ? (p.lastAnswerTime / 1000).toFixed(2) : 'N/A')}s • Đáp án: ${p.lastAnswer || 'Trễ'}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <span class="text-xs ${p.isCorrect ? 'text-green-500 bg-green-950/30 border border-green-500/20' : 'text-rose-500 bg-rose-950/30 border border-rose-500/20'} px-2.5 py-1 rounded-md font-bold uppercase">
+                            ${p.isCorrect ? 'ĐÚNG' : 'SAI'}
+                        </span>
+                        <span class="text-lg font-extrabold text-indigo-400">${p.score.toLocaleString()} đ</span>
+                    </div>
+                `;
+                listEl.appendChild(item);
+            });
+
+            // Adjust the control button based on whether it is the last question
+            const hostBtn = document.getElementById('host-action-btn');
+            if (GameState.session.currentQuestionIndex >= QUESTION_DATABASE.length - 1) {
+                hostBtn.innerHTML = `XEM CHUNG CUỘC <i class="fa-solid fa-trophy ml-1"></i>`;
+                hostBtn.onclick = finishRace;
+            } else {
+                hostBtn.innerHTML = `CÂU KẾ TIẾP <i class="fa-solid fa-chevron-right ml-1"></i>`;
+                hostBtn.onclick = nextQuestion;
+            }
+
+            // Statistics render
+            const correctCount = GameState.players.filter(p => p.isCorrect).length;
+            const correctPercent = Math.round((correctCount / GameState.players.length) * 100);
+            document.getElementById('h-stats-correct').innerText = `${correctPercent}%`;
+            document.getElementById('h-stats-correct-bar').style.width = `${correctPercent}%`;
+            
+            const q = QUESTION_DATABASE[GameState.session.currentQuestionIndex];
+            document.getElementById('h-explanation-text').innerText = q.explain;
+        }
+
+        function renderPlayerLeaderboard() {
+            const listEl = document.getElementById('p-ranking-list');
+            listEl.innerHTML = '';
+
+            const sorted = [...GameState.players].sort((a, b) => b.score - a.score);
+            
+            // Show top 3 in simple player list
+            sorted.slice(0, 3).forEach((p, idx) => {
+                const isReal = p.id === GameState.currentPlayer.id;
+                const item = document.createElement('div');
+                item.className = `p-3 rounded-lg flex items-center justify-between text-xs ${isReal ? 'bg-indigo-950/50 border border-indigo-500/20' : 'bg-slate-950/50'}`;
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="font-bold text-indigo-400">#${idx + 1}</span>
+                        <span>${p.avatar}</span>
+                        <span class="font-medium text-slate-300 truncate max-w-[150px]">${p.name}</span>
+                    </div>
+                    <span class="font-bold text-slate-300">${p.score} đ</span>
+                `;
+                listEl.appendChild(item);
+            });
+        }
+
+        // ================= NAVIGATION BETWEEN CHANNELS =================
+        function nextQuestion() {
+            GameState.session.currentQuestionIndex++;
+            GameState.session.status = 'PLAYING';
+            
+            // Reset answer states on next turn
+            GameState.players.forEach(p => {
+                p.lastAnswer = '';
+                p.lastAnswerTime = null;
+                p.isCorrect = null;
+            });
+            GameState.currentPlayer.lastAnswer = '';
+            GameState.currentPlayer.lastAnswerTime = null;
+            GameState.currentPlayer.isCorrect = null;
+
+            startQuestionCountdown();
+            updateRoleUI();
+        }
+
+        function finishRace() {
+            GameState.session.status = 'FINISHED';
+            updateRoleUI();
+        }
+
+        // ================= RENDERING THE FINAL PODIUM SCREEN =================
+        function renderFinalPodium() {
+            const sorted = [...GameState.players].sort((a, b) => b.score - a.score);
+            
+            // Champion
+            if (sorted[0]) {
+                document.getElementById('podium-1-name').innerText = sorted[0].name;
+                document.getElementById('podium-1-avatar').innerText = sorted[0].avatar;
+                document.getElementById('podium-1-score').innerText = `${sorted[0].score.toLocaleString()} Điểm`;
+            }
+            // 2nd
+            if (sorted[1]) {
+                document.getElementById('podium-2-name').innerText = sorted[1].name;
+                document.getElementById('podium-2-avatar').innerText = sorted[1].avatar;
+                document.getElementById('podium-2-score').innerText = `${sorted[1].score.toLocaleString()} Điểm`;
+            } else {
+                document.getElementById('podium-2-name').innerText = "Trống";
+                document.getElementById('podium-2-score').innerText = "";
+            }
+            // 3rd
+            if (sorted[2]) {
+                document.getElementById('podium-3-name').innerText = sorted[2].name;
+                document.getElementById('podium-3-avatar').innerText = sorted[2].avatar;
+                document.getElementById('podium-3-score').innerText = `${sorted[2].score.toLocaleString()} Điểm`;
+            } else {
+                document.getElementById('podium-3-name').innerText = "Trống";
+                document.getElementById('podium-3-score').innerText = "";
+            }
+        }
+
+        function renderFinalResults() {
+            const sorted = [...GameState.players].sort((a, b) => b.score - a.score);
+            const myIndex = sorted.findIndex(p => p.id === GameState.currentPlayer.id);
+            
+            document.getElementById('final-rank').innerText = `#${myIndex + 1}`;
+            document.getElementById('final-score').innerText = GameState.currentPlayer.score.toLocaleString();
+        }
+
+        // ================= RESTART / CLEAN STATE =================
+        function resetGameHost() {
+            GameState.session.status = 'LOBBY';
+            GameState.session.currentQuestionIndex = 0;
+            updateRoleUI();
+        }
+
+        function resetGamePlayer() {
+            GameState.currentPlayer.score = 0;
+            GameState.currentPlayer.lastAnswer = '';
+            GameState.currentPlayer.lastAnswerTime = null;
+            
+            // Back to lobby entry setup
+            GameState.currentPlayer.name = '';
+            updateRoleUI();
+        }
+    </script>
+</body>
+</html>
